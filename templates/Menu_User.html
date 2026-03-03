@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% block title %}Mi Panel — FarmaVida{% endblock %}
+
+{% block extra_styles %}
+<style>
+/* Dashboard layout */
+.dashboard { display: flex; flex-direction: column; gap: 20px; }
+@media (min-width: 900px) { .dashboard { flex-direction: row; align-items: flex-start; } }
+
+/* Sidebar */
+.sidebar { flex-shrink: 0; background: #fff; border-radius: var(--r-lg); box-shadow: var(--sh-card); padding: 20px; }
+@media (min-width: 900px) { .sidebar { width: 240px; position: sticky; top: 90px; } }
+
+.user-strip { display: flex; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 2px solid var(--gray-100); margin-bottom: 12px; }
+@media (min-width: 900px) { .user-strip { flex-direction: column; text-align: center; padding-bottom: 20px; } }
+.avatar {
+  width: 56px; height: 56px; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--teal-deep), var(--sage));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem; color: #fff; font-weight: 800;
+}
+@media (min-width: 900px) { .avatar { width: 72px; height: 72px; font-size: 1.9rem; } }
+.user-name-text { font-weight: 800; font-size: .95rem; color: var(--gray-900); }
+.user-email { font-size: .76rem; color: var(--gray-500); }
+.premium-tag { background: var(--teal-light); color: var(--teal-deep); font-size: .74rem; font-weight: 800; padding: 4px 12px; border-radius: 99px; display: inline-block; margin-top: 4px; }
+
+/* Sidebar menu */
+.sidebar-menu { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.sidebar-menu::-webkit-scrollbar { display: none; }
+@media (min-width: 900px) { .sidebar-menu { flex-direction: column; overflow-x: visible; } }
+.menu-item {
+  display: flex; align-items: center; gap: 9px; padding: 10px 13px;
+  border-radius: var(--r-sm); font-weight: 700; font-size: .84rem; color: var(--gray-500);
+  cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: all .2s; text-decoration: none;
+}
+.menu-item:hover  { background: var(--gray-100); color: var(--gray-700); }
+.menu-item.active { background: var(--teal-light); color: var(--teal-deep); }
+.menu-item.danger { color: var(--coral); }
+.menu-item.danger:hover { background: #FFE8E8; }
+
+/* Main content */
+.dash-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+
+/* Stat cards */
+.stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (min-width: 640px) { .stat-row { grid-template-columns: repeat(3, 1fr); } }
+.stat-card { background: #fff; border-radius: var(--r-md); padding: 18px; box-shadow: var(--sh-card); display: flex; align-items: center; gap: 12px; }
+.stat-icon { width: 48px; height: 48px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0; }
+.stat-num   { font-size: 1.6rem; font-weight: 800; color: var(--gray-900); line-height: 1; }
+.stat-label { font-size: .74rem; color: var(--gray-500); margin-top: 3px; }
+
+/* Recent orders */
+.orders-card { background: #fff; border-radius: var(--r-md); padding: 20px; box-shadow: var(--sh-card); }
+.orders-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.order-item { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--gray-100); }
+.order-item:last-child { border-bottom: none; }
+.order-icon { width: 42px; height: 42px; border-radius: 11px; background: var(--mint); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+.order-info { flex: 1; min-width: 0; }
+.order-name { font-weight: 800; font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.order-date { font-size: .73rem; color: var(--gray-500); }
+.order-status { padding: 4px 11px; border-radius: 99px; font-size: .7rem; font-weight: 800; flex-shrink: 0; }
+.s-ok      { background: #E3FCF1; color: #0A7B4E; }
+.s-transit { background: #FFF4E0; color: #C07A10; }
+.s-proc    { background: var(--teal-light); color: var(--teal-deep); }
+
+/* Products preview */
+.products-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (min-width: 640px) { .products-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; } }
+.product-card { background: #fff; border-radius: var(--r-md); overflow: hidden; box-shadow: var(--sh-card); transition: transform .2s, box-shadow .2s; }
+.product-card:hover { transform: translateY(-3px); box-shadow: var(--sh-med); }
+.product-img  { height: 100px; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; }
+.product-body-inner { padding: 10px 12px; }
+.product-cat  { font-size: .64rem; font-weight: 800; color: var(--sage); text-transform: uppercase; letter-spacing: .07em; }
+.product-name { font-size: .86rem; font-weight: 800; margin: 3px 0; line-height: 1.25; }
+.product-footer-inner { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+.price { font-size: .95rem; font-weight: 800; color: var(--teal-deep); }
+.btn-add-sm { width: 30px; height: 30px; border-radius: 8px; border: none; background: var(--teal-deep); color: #fff; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.btn-add-sm:hover { background: var(--teal-mid); }
+
+/* Quick links card */
+.quick-card { background: #fff; border-radius: var(--r-md); padding: 20px; box-shadow: var(--sh-card); }
+.quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.quick-item {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 16px 12px; border-radius: var(--r-md); border: 2px solid var(--gray-200);
+  cursor: pointer; transition: all .2s; text-decoration: none;
+}
+.quick-item:hover { border-color: var(--teal-mid); background: var(--mint); }
+.quick-item .qi { font-size: 1.6rem; }
+.quick-item span { font-size: .78rem; font-weight: 800; color: var(--gray-700); text-align: center; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Page heading -->
+<div style="margin-bottom:20px;">
+  <span class="section-chip">Panel de Usuario</span>
+  <h1 class="section-title">Bienvenido, {{ session.get('user') }} 👋</h1>
+  <p class="section-sub">Gestiona tus pedidos, favoritos y perfil desde aquí.</p>
+</div>
+
+<div class="dashboard">
+
+  <!-- ====== SIDEBAR ====== -->
+  <div class="sidebar">
+    <div class="user-strip">
+      <div class="avatar">{{ session.get('user', '?')[0].upper() }}</div>
+      <div>
+        <div class="user-name-text">{{ session.get('user') }}</div>
+        <div class="user-email">usuario@farmavida.co</div>
+        <span class="premium-tag">🏅 Cliente Premium</span>
+      </div>
+    </div>
+    <div class="sidebar-menu">
+      <a href="{{ url_for('menu_user') }}" class="menu-item active">📊 Dashboard</a>
+      <a href="{{ url_for('menu_produc') }}" class="menu-item">💊 Productos</a>
+      <a href="{{ url_for('productos_view') }}" class="menu-item">🔍 Buscar</a>
+      <a href="#pedidos" class="menu-item">📦 Pedidos</a>
+      <a href="#" class="menu-item">❤️ Favoritos</a>
+      <a href="#" class="menu-item">📋 Recetas</a>
+      <a href="{{ url_for('logout') }}" class="menu-item danger">🚪 Salir</a>
+    </div>
+  </div>
+
+  <!-- ====== MAIN ====== -->
+  <div class="dash-main">
+
+    <!-- Stats -->
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#E8F5FE;color:#1565C0;">📦</div>
+        <div><div class="stat-num">3</div><div class="stat-label">Pedidos activos</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--teal-light);color:var(--teal-deep);">❤️</div>
+        <div><div class="stat-num">5</div><div class="stat-label">Favoritos</div></div>
+      </div>
+      <div class="stat-card" style="grid-column: span 2;">
+        <div class="stat-icon" style="background:#FFF4E0;color:#C07A10;">💳</div>
+        <div><div class="stat-num">$27.000</div><div class="stat-label">Último pedido</div></div>
+      </div>
+    </div>
+    <!-- fix stat on ≥640 -->
+    <style>@media(min-width:640px){.stat-card:nth-child(3){grid-column:span 1;}}</style>
+
+    <!-- Accesos rápidos -->
+    <div class="quick-card">
+      <h3 style="font-size:1rem; color:var(--gray-900);">Accesos rápidos</h3>
+      <div class="quick-grid">
+        <a href="{{ url_for('menu_produc') }}" class="quick-item">
+          <span class="qi">💊</span><span>Ver productos</span>
+        </a>
+        <a href="{{ url_for('productos_view') }}" class="quick-item">
+          <span class="qi">🔍</span><span>Buscar</span>
+        </a>
+        <a href="#" class="quick-item" onclick="toggleCart(); return false;">
+          <span class="qi">🛒</span><span>Mi carrito</span>
+        </a>
+        <a href="#pedidos" class="quick-item">
+          <span class="qi">📦</span><span>Mis pedidos</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Products section -->
+    <div class="orders-card">
+      <div class="orders-header">
+        <h3 style="font-size:1rem; color:var(--gray-900);">💊 Productos disponibles</h3>
+        <a href="{{ url_for('menu_produc') }}" class="btn btn-ghost btn-sm">Ver todos →</a>
+      </div>
+      <div class="products-grid">
+        {% for p in products %}
+        <div class="product-card">
+          <div class="product-img"
+            style="background:{% if p.category == 'Medicamento' %}linear-gradient(135deg,#E8F5E9,#C8E6C9){% elif p.category == 'Aseo personal' %}linear-gradient(135deg,#E3F2FD,#BBDEFB){% else %}linear-gradient(135deg,#FFF8E1,#FFE0B2){% endif %}">
+            {% if p.category == 'Medicamento' %}💊{% elif p.category == 'Aseo personal' %}🧴{% else %}📦{% endif %}
+          </div>
+          <div class="product-body-inner">
+            <div class="product-cat">{{ p.category }}</div>
+            <div class="product-name">{{ p.name }}</div>
+            <div class="product-footer-inner">
+              <span class="price">${{ '{:,}'.format(p.price).replace(',', '.') }}</span>
+              <button class="btn-add-sm" onclick="addToCart({{ p.id }}, '{{ p.name }}', {{ p.price }}, '{{ p.category }}')">+</button>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Recent orders -->
+    <div class="orders-card" id="pedidos">
+      <div class="orders-header">
+        <h3 style="font-size:1rem; color:var(--gray-900);">📦 Pedidos recientes</h3>
+      </div>
+      <div class="order-item">
+        <div class="order-icon">💊</div>
+        <div class="order-info"><div class="order-name">Acetaminofén + Shampoo</div><div class="order-date">15 feb 2026 · #4821</div></div>
+        <span class="order-status s-ok">✓ Entregado</span>
+      </div>
+      <div class="order-item">
+        <div class="order-icon">🧴</div>
+        <div class="order-info"><div class="order-name">Pack Aseo Personal</div><div class="order-date">22 feb 2026 · #4957</div></div>
+        <span class="order-status s-transit">⟳ En camino</span>
+      </div>
+      <div class="order-item">
+        <div class="order-icon">💊</div>
+        <div class="order-info"><div class="order-name">Dolex x3 unidades</div><div class="order-date">26 feb 2026 · #5012</div></div>
+        <span class="order-status s-proc">◌ Procesando</span>
+      </div>
+    </div>
+
+  </div><!-- /dash-main -->
+</div><!-- /dashboard -->
+{% endblock %}

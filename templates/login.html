@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}Ingresar — FarmaVida{% endblock %}
+
+{% block extra_styles %}
+<style>
+.auth-wrap {
+  min-height: calc(100vh - 88px); display: flex; align-items: center; justify-content: center;
+  padding: 20px 0;
+}
+.auth-card {
+  width: 100%; max-width: 460px; background: #fff;
+  border-radius: var(--r-xl); box-shadow: var(--sh-med); overflow: hidden;
+}
+.auth-header {
+  background: linear-gradient(135deg, var(--gray-900), var(--teal-deep));
+  padding: 32px 32px 28px; text-align: center; position: relative;
+}
+.auth-header::before {
+  content: ''; position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Ccircle cx='20' cy='20' r='7'/%3E%3C/g%3E%3C/svg%3E");
+}
+.auth-header > * { position: relative; }
+.auth-logo { font-family: var(--font-head); font-size: 1.5rem; color: #fff; margin-bottom: 4px; }
+.auth-logo em { color: var(--teal-light); font-style: normal; }
+.auth-tagline { font-size: .82rem; color: rgba(255,255,255,.65); }
+
+.auth-tabs { display: flex; background: var(--gray-100); margin: 20px 24px 0; border-radius: var(--r-sm); padding: 4px; gap: 4px; }
+.auth-tab {
+  flex: 1; padding: 9px; border-radius: 7px; font-size: .86rem; font-weight: 800;
+  text-align: center; cursor: pointer; transition: all .2s; color: var(--gray-500); background: none; border: none; font-family: var(--font-body);
+}
+.auth-tab.active { background: #fff; color: var(--teal-deep); box-shadow: var(--sh-card); }
+
+.auth-body { padding: 20px 24px 28px; }
+
+.auth-panel { display: none; }
+.auth-panel.active { display: block; }
+
+.divider-text {
+  display: flex; align-items: center; gap: 12px; margin: 14px 0;
+  font-size: .78rem; color: var(--gray-500); font-weight: 600;
+}
+.divider-text::before, .divider-text::after { content: ''; flex: 1; height: 1px; background: var(--gray-200); }
+
+.demo-accounts {
+  background: var(--mint); border-radius: var(--r-md); padding: 14px 16px;
+  border: 1px solid var(--teal-light); margin-top: 14px;
+}
+.demo-accounts h4 { font-size: .8rem; font-weight: 800; color: var(--teal-deep); margin-bottom: 8px; }
+.demo-item {
+  display: flex; align-items: center; justify-content: space-between;
+  background: #fff; border-radius: var(--r-sm); padding: 8px 12px; margin-bottom: 6px;
+  cursor: pointer; transition: box-shadow .2s;
+}
+.demo-item:last-child { margin-bottom: 0; }
+.demo-item:hover { box-shadow: var(--sh-card); }
+.demo-item .info { font-size: .8rem; }
+.demo-item .name { font-weight: 800; color: var(--gray-900); }
+.demo-item .creds { color: var(--gray-500); }
+.demo-item .badge { font-size: .68rem; font-weight: 800; padding: 3px 9px; border-radius: 99px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+
+    <!-- Header -->
+    <div class="auth-header">
+      <div class="auth-logo">Farma<em>Vida</em></div>
+      <div class="auth-tagline">Tu farmacia de confianza</div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Iniciar sesión</button>
+      <button class="auth-tab" id="tabRegister" onclick="switchTab('register')">Registrarse</button>
+    </div>
+
+    <div class="auth-body">
+
+      <!-- Flash messages -->
+      {% if error %}
+      <div class="alert alert-error">⚠️ {{ error }}</div>
+      {% endif %}
+      {% if success %}
+      <div class="alert alert-success">✅ {{ success }}</div>
+      {% endif %}
+
+      <!-- LOGIN -->
+      <div class="auth-panel active" id="panelLogin">
+        <form method="POST" action="{{ url_for('login') }}">
+          <div class="form-group">
+            <label class="form-label">Usuario</label>
+            <div class="input-icon-wrap">
+              <span class="input-icon">👤</span>
+              <input class="form-input" type="text" name="name" placeholder="Tu nombre de usuario" required autocomplete="username">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Contraseña</label>
+            <div class="input-icon-wrap">
+              <span class="input-icon">🔒</span>
+              <input class="form-input" type="password" name="password" placeholder="Tu contraseña" required autocomplete="current-password">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" style="margin-top:4px;">Ingresar →</button>
+        </form>
+
+        <!-- Demo accounts -->
+        <div class="demo-accounts">
+          <h4>🧪 Cuentas de demostración</h4>
+          <div class="demo-item" onclick="fillLogin('Andres','123')">
+            <div class="info">
+              <div class="name">Usuario</div>
+              <div class="creds">Contraseña: 123</div>
+            </div>
+            <span class="badge" style="background:var(--gold);color:#fff;">Admin</span>
+          </div>
+          <div class="demo-item" onclick="fillLogin('Daniel','456')">
+            <div class="info">
+              <div class="name">Usuario2</div>
+              <div class="creds">Contraseña: 474</div>
+            </div>
+            <span class="badge" style="background:var(--teal-light);color:var(--teal-deep);">Usuario</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- REGISTER -->
+      <div class="auth-panel" id="panelRegister">
+        <form method="POST" action="{{ url_for('register') }}">
+          <div class="form-group">
+            <label class="form-label">Nombre de usuario</label>
+            <div class="input-icon-wrap">
+              <span class="input-icon">👤</span>
+              <input class="form-input" type="text" name="name" placeholder="Ej: María García" required autocomplete="username">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Contraseña</label>
+            <div class="input-icon-wrap">
+              <span class="input-icon">🔒</span>
+              <input class="form-input" type="password" name="password" id="pw1" placeholder="Mínimo 4 caracteres" required autocomplete="new-password">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirmar contraseña</label>
+            <div class="input-icon-wrap">
+              <span class="input-icon">🔒</span>
+              <input class="form-input" type="password" name="confirm_password" id="pw2" placeholder="Repite tu contraseña" required autocomplete="new-password">
+            </div>
+          </div>
+          <p style="font-size:.76rem;color:var(--gray-500);margin-bottom:14px;">Al registrarte aceptas nuestros <a href="#" style="color:var(--teal-deep);">Términos de uso</a></p>
+          <button type="submit" class="btn btn-primary btn-block">Crear cuenta →</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+function switchTab(tab) {
+  document.getElementById('panelLogin').classList.toggle('active', tab === 'login');
+  document.getElementById('panelRegister').classList.toggle('active', tab === 'register');
+  document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+  document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
+}
+function fillLogin(user, pass) {
+  document.querySelector('input[name="name"]').value = user;
+  document.querySelector('input[name="password"]').value = pass;
+}
+// Auto-switch to register tab if URL has #register
+if (window.location.hash === '#register') switchTab('register');
+</script>
+{% endblock %}
